@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quotify — Controllo di Gestione</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent-500: #3b82f6;
+      --accent-600: #2563eb;
+      --accent-700: #1d4ed8;
+      --navy-900: #0f1929;
+      --navy-800: #162338;
+      --gray-25:  #fcfcfd;
+      --gray-50:  #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-150: #eaecf0;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --success-600: #16a34a;
+      --warning-600: #d97706;
+      --error-600:   #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      display: flex;
+      background: var(--gray-50);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      color: var(--gray-900);
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: 'cv11','ss01','ss03';
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 220px; min-width: 220px;
+      height: 100vh; position: sticky; top: 0;
+      background: var(--navy-900);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sb-logo {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sb-logo-box {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 0 14px rgba(59,130,246,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; line-height: 1;
+    }
+    .sb-logo-name { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .sb-logo-sub  { font-size: 10.5px; color: rgba(255,255,255,0.35); }
+    .sb-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .sb-nav-label {
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.3); padding: 4px 8px 8px; font-weight: 600;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 7px;
+      cursor: pointer; font-size: 13px;
+      color: rgba(255,255,255,0.55); font-weight: 400;
+      transition: all 120ms; border: none; background: none;
+      width: 100%; text-align: left; font-family: inherit;
+    }
+    .nav-item:hover:not(.active) { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.82); }
+    .nav-item.active {
+      background: rgba(37,99,235,0.22); color: #93c5fd; font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(37,99,235,0.3);
+    }
+    .nav-item svg { flex-shrink: 0; opacity: 0.75; }
+    .nav-item.active svg { opacity: 1; }
+    .sb-status {
+      margin: 0 10px 12px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(22,163,74,0.12); border: 1px solid rgba(22,163,74,0.2);
+    }
+    .sb-status-row { display: flex; align-items: center; gap: 6px; }
+    .sb-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+    .sb-status-label { font-size: 11.5px; font-weight: 700; color: #86efac; }
+    .sb-status-sub { font-size: 10.5px; color: rgba(255,255,255,0.3); margin-top: 3px; }
+    .sb-user {
+      padding: 12px 14px; border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; gap: 9px;
+    }
+    .sb-user-av {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--accent-600);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .sb-user-name {
+      font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,0.85);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sb-user-email {
+      font-size: 10.5px; color: rgba(255,255,255,0.3);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── MAIN ── */
+    #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      height: 56px; background: #fff; border-bottom: 1px solid var(--gray-150);
+      display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0;
+    }
+    .tb-titles { flex: 1; }
+    .tb-title  { font-size: 16px; font-weight: 700; color: var(--gray-900); line-height: 1.2; }
+    .tb-sub    { font-size: 11.5px; color: var(--gray-400); }
+    .tb-actions { display: flex; align-items: center; gap: 8px; }
+    .tb-divider { width: 1px; height: 20px; background: var(--gray-200); }
+    .tb-date { font-size: 12px; color: var(--gray-700); font-weight: 500; white-space: nowrap; }
+
+    /* ── CONTENT ── */
+    #content { flex: 1; overflow-y: auto; padding: 24px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: inherit; font-weight: 500; cursor: pointer;
+      transition: all 120ms; white-space: nowrap; border-radius: 8px;
+    }
+    .btn:active { transform: translateY(0.5px); }
+    .btn-primary {
+      background: linear-gradient(180deg,#3b82f6,#2563eb);
+      border: 1px solid #1d4ed8; color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(37,99,235,0.25);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(180deg,#2563eb,#1d4ed8);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 4px rgba(37,99,235,0.35);
+    }
+    .btn-secondary {
+      background: #fff; border: 1px solid var(--gray-200); color: var(--gray-700);
+      box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15,40,80,0.04);
+    }
+    .btn-secondary:hover { background: var(--gray-50); border-color: var(--gray-300); }
+    .btn-success {
+      background: linear-gradient(180deg,#22c55e,#16a34a);
+      border: 1px solid #15803d; color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(22,163,74,0.25);
+    }
+    .btn-success:hover { background: linear-gradient(180deg,#16a34a,#15803d); }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 6px; }
+    .btn-md { height: 34px; padding: 0 14px; font-size: 13.5px; border-radius: 8px; }
+    .btn-lg { height: 40px; padding: 0 18px; font-size: 14.5px; border-radius: 10px; }
+    .btn-full { width: 100%; justify-content: center; }
+    .notif-dot {
+      position: absolute; top: 3px; right: 3px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--error-600); border: 1.5px solid #fff;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff; border-radius: 12px;
+      border: 1px solid var(--gray-150);
+      box-shadow: 0 1px 3px rgba(15,40,80,0.04), 0 1px 2px rgba(15,40,80,0.02);
+      padding: 20px;
+    }
+
+    /* ── KPI ── */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 14px; }
+    .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .kpi-label { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray-400); font-weight: 600; }
+    .kpi-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kpi-value { font-size: 28px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
+    .kpi-trend {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 12px; font-weight: 600;
+      padding: 2px 7px; border-radius: 20px; margin-bottom: 4px;
+    }
+    .kpi-trend.pos { background: #f0fdf4; color: var(--success-600); }
+    .kpi-trend.neg { background: #fef2f2; color: var(--error-600); }
+    .kpi-sub { font-size: 12px; color: var(--gray-400); }
+
+    /* ── CHART ROW ── */
+    .chart-row { display: flex; gap: 14px; margin-bottom: 14px; }
+    .chart-main { flex: 2; min-width: 0; }
+    .chart-right { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+    .card-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .chart-tabs { display: flex; gap: 2px; flex-shrink: 0; }
+    .chart-tab {
+      padding: 3px 9px; font-size: 11.5px; font-weight: 500;
+      border-radius: 5px; cursor: pointer; border: none; background: none;
+      color: var(--gray-500); transition: all 120ms; font-family: inherit;
+    }
+    .chart-tab.active { background: #eff6ff; color: var(--accent-600); font-weight: 600; }
+    .chart-tab:hover:not(.active) { background: var(--gray-100); }
+
+    /* Line chart */
+    .lc-wrap { position: relative; }
+    .lc-svg { width: 100%; display: block; }
+    .lc-tooltip {
+      position: absolute; background: #111827; color: #fff;
+      padding: 8px 11px; border-radius: 7px; font-size: 12px;
+      pointer-events: none; white-space: nowrap; display: none; z-index: 10;
+    }
+    .lc-tt-month { font-size: 10px; color: rgba(255,255,255,0.55); margin-bottom: 2px; }
+    .lc-tt-rev { font-weight: 700; font-size: 13px; }
+    .lc-tt-q { font-size: 10.5px; color: rgba(255,255,255,0.55); }
+
+    /* Donut */
+    .donut-wrap { display: flex; align-items: center; gap: 14px; }
+    .donut-legend { flex: 1; }
+    .donut-leg-item { display: flex; align-items: center; gap: 7px; padding: 4px 0; }
+    .donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .donut-leg-label { font-size: 12px; color: var(--gray-600); flex: 1; }
+    .donut-leg-count { font-size: 12px; font-weight: 600; color: var(--gray-900); }
+    .donut-pct { font-size: 10.5px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+
+    /* Bar chart */
+    .bc-wrap { display: flex; gap: 6px; }
+    .bc-col { flex: 1; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .bc-count { font-size: 10px; color: var(--gray-500); font-weight: 500; opacity: 0; transition: opacity 100ms; height: 14px; line-height: 14px; }
+    .bc-col:hover .bc-count { opacity: 1; }
+    .bc-area { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+    .bc-bar { width: 100%; background: #bfdbfe; border-radius: 3px 3px 0 0; transition: background 120ms; }
+    .bc-col:hover .bc-bar { background: var(--accent-600); }
+    .bc-label { font-size: 10.5px; color: var(--gray-400); margin-top: 4px; }
+
+    /* ── STATUS BADGES ── */
+    .sbadge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    }
+    .sbadge-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .s-accettato { background: #f0fdf4; color: #15803d; }
+    .s-accettato .sbadge-dot { background: #16a34a; }
+    .s-inviato { background: #eff6ff; color: #1d4ed8; }
+    .s-inviato .sbadge-dot { background: #2563eb; }
+    .s-in_attesa { background: #fffbeb; color: #b45309; }
+    .s-in_attesa .sbadge-dot { background: #d97706; }
+    .s-rifiutato { background: #fef2f2; color: #b91c1c; }
+    .s-rifiutato .sbadge-dot { background: #dc2626; }
+
+    /* ── TABLE ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--gray-400);
+      padding: 10px 16px; background: var(--gray-25);
+      border-bottom: 1px solid var(--gray-150); text-align: left;
+      white-space: nowrap; cursor: pointer; user-select: none;
+    }
+    th.no-sort { cursor: default; }
+    .sort-ic { display: inline-block; margin-left: 4px; opacity: 0.45; }
+    th.sorted .sort-ic { opacity: 1; color: var(--accent-600); }
+    td {
+      font-size: 14px; color: var(--gray-900);
+      padding: 13px 16px; border-bottom: 1px solid var(--gray-100);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--gray-25); }
+    tbody tr.row-sel td { background: #eff6ff !important; }
+
+    /* Avatar */
+    .av {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-weight: 600; color: #fff; flex-shrink: 0;
+    }
+    .av-sm { width: 28px; height: 28px; font-size: 10px; }
+    .av-md { width: 34px; height: 34px; font-size: 12px; }
+    .av-lg { width: 40px; height: 40px; font-size: 14px; }
+
+    .cli-cell { display: flex; align-items: center; gap: 10px; }
+    .cli-name { font-weight: 500; color: var(--gray-900); font-size: 13.5px; }
+    .cli-email { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--gray-400); }
+    .qid { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--gray-500); font-weight: 500; }
+    .amt { font-weight: 600; text-align: right; white-space: nowrap; }
+    .amt.strike { text-decoration: line-through; color: var(--gray-400); font-weight: 400; }
+    .cat-pill { display: inline-block; padding: 2px 8px; background: var(--gray-100); color: var(--gray-600); border-radius: 10px; font-size: 11.5px; }
+    .more-btn {
+      width: 24px; height: 24px; border-radius: 6px; border: none; background: none;
+      cursor: pointer; color: var(--gray-400); display: flex; align-items: center;
+      justify-content: center; font-size: 16px; transition: all 120ms; font-family: inherit;
+      letter-spacing: 1px;
+    }
+    .more-btn:hover { background: var(--gray-100); color: var(--gray-600); }
+
+    /* Pagination */
+    .pagination { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--gray-100); }
+    .pag-info { font-size: 12.5px; color: var(--gray-500); }
+    .pag-btns { display: flex; gap: 4px; }
+    .page-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--gray-200);
+      background: #fff; color: var(--gray-700); font-size: 12.5px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 120ms; font-family: inherit;
+    }
+    .page-btn:hover { background: var(--gray-50); }
+    .page-btn.active { border-color: var(--accent-600); color: var(--accent-600); background: #eff6ff; font-weight: 600; }
+
+    /* ── TOOLBAR ── */
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .search-wrap { position: relative; flex: 1; max-width: 340px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--gray-400); pointer-events: none; }
+    .search-inp {
+      width: 100%; height: 34px; padding: 0 12px 0 34px;
+      border: 1px solid var(--gray-200); border-radius: 8px;
+      font-family: inherit; font-size: 13.5px; color: var(--gray-900); background: #fff;
+      box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15,40,80,0.04);
+      outline: none; transition: border-color 120ms;
+    }
+    .search-inp:focus { border-color: var(--accent-500); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    .search-inp::placeholder { color: var(--gray-400); }
+    .ml-auto { margin-left: auto; }
+
+    /* Status tabs */
+    .stabs {
+      display: flex; background: var(--gray-50); padding: 3px;
+      border-radius: 9px; border: 1px solid var(--gray-150);
+      gap: 2px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .stab {
+      padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; border: none; background: none; color: var(--gray-500);
+      display: flex; align-items: center; gap: 6px;
+      transition: all 120ms; font-family: inherit;
+    }
+    .stab:hover:not(.active) { color: var(--gray-700); }
+    .stab.active { background: #fff; color: var(--gray-900); box-shadow: 0 1px 3px rgba(15,40,80,0.08); font-weight: 600; }
+    .stab-badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+    .stab.active   .stab-badge { background: #eff6ff; color: var(--accent-600); }
+    .stab:not(.active) .stab-badge { background: var(--gray-100); color: var(--gray-500); }
+
+    /* Quotes layout + detail panel */
+    .q-layout { display: flex; gap: 14px; align-items: flex-start; }
+    .q-table-wrap { flex: 1; min-width: 0; }
+    .detail-panel { width: 280px; flex-shrink: 0; display: none; }
+    .detail-panel.open { display: block; }
+    .dp-inner {
+      background: #fff; border-radius: 12px; border: 1px solid var(--gray-150);
+      box-shadow: 0 1px 3px rgba(15,40,80,0.04), 0 1px 2px rgba(15,40,80,0.02);
+      position: sticky; top: 0;
+    }
+    .dp-head { padding: 16px 16px 12px; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: flex-start; }
+    .dp-id { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .dp-close {
+      width: 24px; height: 24px; border-radius: 6px; border: none; background: none;
+      cursor: pointer; color: var(--gray-400); display: flex; align-items: center;
+      justify-content: center; transition: all 120ms; font-family: inherit;
+    }
+    .dp-close:hover { background: var(--gray-100); color: var(--gray-700); }
+    .dp-client { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: 10px; }
+    .dp-cname { font-size: 13.5px; font-weight: 600; }
+    .dp-cemail { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+    .dp-info { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); }
+    .dp-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+    .dp-label { font-size: 12px; color: var(--gray-400); }
+    .dp-value { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+    .dp-value.lg { font-size: 16px; }
+    .dp-actions { padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; }
+
+    /* ── CLIENTS ── */
+    .cli-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .cli-card {
+      background: #fff; border-radius: 12px; border: 1px solid var(--gray-150);
+      box-shadow: 0 1px 3px rgba(15,40,80,0.04), 0 1px 2px rgba(15,40,80,0.02);
+      padding: 16px; cursor: pointer; transition: box-shadow 120ms;
+    }
+    .cli-card:hover { box-shadow: 0 4px 14px rgba(15,40,80,0.09), 0 2px 4px rgba(15,40,80,0.05); }
+    .cli-ch { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .cli-ci { flex: 1; min-width: 0; }
+    .cli-cn { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cli-ce { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gray-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-badge { font-size: 11px; font-weight: 700; color: var(--accent-600); background: #eff6ff; padding: 2px 7px; border-radius: 10px; flex-shrink: 0; }
+    .rev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .rev-label { font-size: 11.5px; color: var(--gray-400); }
+    .rev-amt { font-size: 13.5px; font-weight: 700; }
+    .rev-track { height: 4px; background: var(--gray-100); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+    .rev-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #2563eb); border-radius: 2px; }
+    .cli-cf { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--gray-400); padding-top: 10px; border-top: 1px solid var(--gray-100); }
+    .cf-sep { color: var(--gray-200); }
+    .cr-good { color: var(--success-600); font-weight: 600; }
+    .cr-bad  { color: var(--warning-600); font-weight: 600; }
+
+    /* ── LINK ── */
+    .link-blue { color: var(--accent-600); font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
+    .link-blue:hover { text-decoration: underline; }
+
+    /* ── PLACEHOLDER ── */
+    .ph-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 420px; text-align: center; padding: 40px; }
+    .ph-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--gray-100); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--gray-400); }
+    .ph-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .ph-text { font-size: 13.5px; color: var(--gray-500); max-width: 360px; line-height: 1.65; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-box">⚡</div>
+    <div>
+      <div class="sb-logo-name">Quotify</div>
+      <div class="sb-logo-sub">Control Panel</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-nav-label">MENU</div>
+    <button class="nav-item active" onclick="navigate('panoramica')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Panoramica
+    </button>
+    <button class="nav-item" onclick="navigate('preventivi')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+      Preventivi
+    </button>
+    <button class="nav-item" onclick="navigate('clienti')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clienti
+    </button>
+    <button class="nav-item" onclick="navigate('prodotti')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Prodotti
+    </button>
+    <button class="nav-item" onclick="navigate('impostazioni')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Impostazioni
+    </button>
+  </nav>
+  <div class="sb-status">
+    <div class="sb-status-row">
+      <div class="sb-dot"></div>
+      <div class="sb-status-label">Servizio attivo</div>
+    </div>
+    <div class="sb-status-sub">Email pronta · PDF · AI ✓</div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-user-av">SR</div>
+    <div style="overflow:hidden">
+      <div class="sb-user-name">Simone Ruffino</div>
+      <div class="sb-user-email">simoneruffino04@gmail.com</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div id="main">
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <div class="tb-titles">
+      <div class="tb-title" id="page-title">Panoramica</div>
+      <div class="tb-sub"   id="page-sub">Riepilogo attività e KPI</div>
+    </div>
+    <div class="tb-actions">
+      <button class="btn btn-secondary btn-sm" style="position:relative">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="btn btn-secondary btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <div class="tb-divider"></div>
+      <span class="tb-date">Giu 2026</span>
+      <button class="btn btn-primary btn-sm" onclick="navigate('preventivi')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Preventivo
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ══ PANORAMICA ══ -->
+    <div id="section-panoramica" class="section active">
+      <!-- KPI row -->
+      <div class="kpi-row">
+        <div class="card" style="padding:20px">
+          <div class="kpi-header">
+            <div class="kpi-label">Fatturato Mensile</div>
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">
+              <span style="font-size:18px;color:#2563eb;font-weight:700">€</span>
+            </div>
+          </div>
+          <div class="kpi-value">€42.380</div>
+          <div><span class="kpi-trend pos">▲ +12.4%</span></div>
+          <div class="kpi-sub">vs mese precedente</div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div class="kpi-header">
+            <div class="kpi-label">Preventivi Emessi</div>
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">87</div>
+          <div><span class="kpi-trend pos">▲ +6.1%</span></div>
+          <div class="kpi-sub">questo mese</div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div class="kpi-header">
+            <div class="kpi-label">Tasso di Chiusura</div>
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">34.5%</div>
+          <div><span class="kpi-trend pos">▲ +2.1pp</span></div>
+          <div class="kpi-sub">accettati / emessi</div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div class="kpi-header">
+            <div class="kpi-label">Valore Medio</div>
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#fffbeb,#fef3c7)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value">€487</div>
+          <div><span class="kpi-trend neg">▼ -3.2%</span></div>
+          <div class="kpi-sub">per preventivo chiuso</div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="chart-row">
+        <!-- Line chart -->
+        <div class="card chart-main" style="padding:20px">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Andamento Ricavi</div>
+              <div class="card-sub">Gen – Giu 2026</div>
+            </div>
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="setChartTab(this)">6M</button>
+              <button class="chart-tab" onclick="setChartTab(this)">1A</button>
+              <button class="chart-tab" onclick="setChartTab(this)">YTD</button>
+            </div>
+          </div>
+          <div class="lc-wrap" id="lc-wrap">
+            <div class="lc-tooltip" id="lc-tt"></div>
+          </div>
+        </div>
+        <!-- Right column -->
+        <div class="chart-right">
+          <!-- Donut -->
+          <div class="card" style="padding:16px">
+            <div class="card-title" style="margin-bottom:12px">Stato Preventivi</div>
+            <div id="donut-wrap"></div>
+          </div>
+          <!-- Bar chart mini -->
+          <div class="card" style="padding:16px">
+            <div class="card-title" style="margin-bottom:12px;font-size:13px">Preventivi per Mese</div>
+            <div id="bc-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent table -->
+      <div class="card" style="padding:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0">
+          <div class="card-title">Ultimi Preventivi</div>
+          <a class="link-blue" onclick="navigate('preventivi')">Vedi tutti →</a>
+        </div>
+        <div class="tbl-wrap" id="recent-tbl"></div>
+      </div>
+    </div>
+
+    <!-- ══ PREVENTIVI ══ -->
+    <div id="section-preventivi" class="section">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-inp" id="q-search" placeholder="Cerca cliente o ID…" oninput="onQSearch(this.value)">
+        </div>
+        <button class="btn btn-secondary btn-md">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filtri
+        </button>
+        <button class="btn btn-primary btn-md ml-auto">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuovo preventivo
+        </button>
+      </div>
+      <div class="stabs" id="stabs"></div>
+      <div class="q-layout">
+        <div class="q-table-wrap">
+          <div class="card" style="padding:0">
+            <div class="tbl-wrap"><table id="q-table"></table></div>
+            <div style="padding:0 16px 14px" id="q-pag"></div>
+          </div>
+        </div>
+        <div class="detail-panel" id="detail-panel">
+          <div class="dp-inner" id="dp-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CLIENTI ══ -->
+    <div id="section-clienti" class="section">
+      <div class="toolbar">
+        <div class="search-wrap" style="max-width:300px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-inp" id="cli-search" placeholder="Cerca cliente…" oninput="onCliSearch(this.value)">
+        </div>
+        <span id="cli-counter" style="font-size:12.5px;color:var(--gray-500);margin-left:auto"></span>
+      </div>
+      <div class="cli-grid" id="cli-grid"></div>
+    </div>
+
+    <!-- ══ PRODOTTI ══ -->
+    <div id="section-prodotti" class="section">
+      <div class="ph-wrap">
+        <div class="ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <div class="ph-title">Catalogo Prodotti</div>
+        <div class="ph-text">Carica il tuo listino prezzi in Excel e Quotify lo userà automaticamente per generare preventivi precisi.</div>
+        <button class="btn btn-primary btn-md">Configura</button>
+      </div>
+    </div>
+
+    <!-- ══ IMPOSTAZIONI ══ -->
+    <div id="section-impostazioni" class="section">
+      <div class="ph-wrap">
+        <div class="ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+        <div class="ph-title">Impostazioni</div>
+        <div class="ph-text">Configura il tuo account, le integrazioni email, il template PDF e le preferenze di notifica.</div>
+        <button class="btn btn-primary btn-md">Configura</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const MONTHS = [
+  { label:'Gen', revenue:34200, quotes:71, closed:24 },
+  { label:'Feb', revenue:38500, quotes:79, closed:27 },
+  { label:'Mar', revenue:31800, quotes:68, closed:21 },
+  { label:'Apr', revenue:44200, quotes:91, closed:32 },
+  { label:'Mag', revenue:39600, quotes:82, closed:28 },
+  { label:'Giu', revenue:42380, quotes:87, closed:30 },
+];
+
+const QUOTES = [
+  { id:'Q-2642', client:'Rossi & Associati Srl',      email:'preventivi@rossi.it',        amount:4280,  status:'accettato', date:'2026-05-20', items:8,  category:'Consulting'   },
+  { id:'Q-2641', client:'Studio Legale Bianchi',       email:'info@bianchi-law.it',        amount:1850,  status:'inviato',   date:'2026-05-19', items:3,  category:'Legale'        },
+  { id:'Q-2640', client:'Ferretti Impianti Sas',       email:'ufficio@ferretti.it',        amount:7600,  status:'in_attesa', date:'2026-05-18', items:12, category:'Impianti'      },
+  { id:'Q-2639', client:'Agenzia Marchi Milano',       email:'acquisti@marchimilano.com',  amount:3200,  status:'rifiutato', date:'2026-05-17', items:5,  category:'Marketing'     },
+  { id:'Q-2638', client:'Tech Solutions Srl',          email:'finance@techsol.io',         amount:9480,  status:'accettato', date:'2026-05-16', items:15, category:'Software'      },
+  { id:'Q-2637', client:'Condominio Park Tower',       email:'admin@parktower.it',         amount:560,   status:'accettato', date:'2026-05-15', items:2,  category:'Manutenzione'  },
+  { id:'Q-2636', client:'Studio Arch. De Luca',        email:'studio@delucaarch.it',       amount:2100,  status:'inviato',   date:'2026-05-14', items:4,  category:'Progettazione' },
+  { id:'Q-2635', client:'Farmacia Centrale',           email:'ordini@farmaciacentrale.it', amount:890,   status:'in_attesa', date:'2026-05-13', items:3,  category:'Retail'        },
+  { id:'Q-2634', client:'Manifattura Tessile Co.',     email:'cfo@manifatturaco.it',       amount:5600,  status:'accettato', date:'2026-05-12', items:9,  category:'Produzione'    },
+  { id:'Q-2633', client:'Ristorante La Pergola',       email:'info@lapergola.it',          amount:1240,  status:'rifiutato', date:'2026-05-11', items:4,  category:'Hospitality'   },
+  { id:'Q-2632', client:'Immobiliare Vesuvio',         email:'admin@vesuvio-re.it',        amount:3800,  status:'inviato',   date:'2026-05-10', items:6,  category:'Real Estate'   },
+  { id:'Q-2631', client:'Autofficina Mazzoni',         email:'preventivi@mazzoni.it',      amount:720,   status:'accettato', date:'2026-05-09', items:2,  category:'Auto'          },
+  { id:'Q-2630', client:'Costruzioni Lombardi Spa',    email:'acquisti@lombardi.build',    amount:14200, status:'in_attesa', date:'2026-05-08', items:22, category:'Edilizia'      },
+  { id:'Q-2629', client:'Digital Media Group',         email:'ops@digitalmedia.it',        amount:4500,  status:'accettato', date:'2026-05-07', items:7,  category:'Media'         },
+  { id:'Q-2628', client:'Clinica Veterinaria NordBo',  email:'admin@vetnordbo.it',         amount:1680,  status:'rifiutato', date:'2026-05-06', items:5,  category:'Veterinaria'   },
+  { id:'Q-2627', client:'Gelateria Artigianale Meo',   email:'info@gelateriago.it',        amount:430,   status:'accettato', date:'2026-05-05', items:1,  category:'Food'          },
+  { id:'Q-2626', client:'Studio Dentistico Rocchi',    email:'segreteria@drocchi.it',      amount:2950,  status:'inviato',   date:'2026-05-04', items:5,  category:'Sanitario'     },
+  { id:'Q-2625', client:'Pizzeria Napoletana Vera',    email:'info@pizzavera.it',          amount:680,   status:'in_attesa', date:'2026-05-03', items:2,  category:'Food'          },
+  { id:'Q-2624', client:'Vinicola Toscana Srl',        email:'export@vinicola.it',         amount:3200,  status:'accettato', date:'2026-05-02', items:6,  category:'Agrifood'      },
+  { id:'Q-2623', client:'Centro Benessere Lotus',      email:'booking@centrolotus.it',     amount:1100,  status:'accettato', date:'2026-05-01', items:3,  category:'Wellness'      },
+];
+
+// ═══════════════════ STATE ═══════════════════
+const S = {
+  nav: 'panoramica',
+  qSearch: '', qStatus: 'tutti',
+  qSortField: 'date', qSortDir: 'desc',
+  qPage: 0, qSelected: null,
+  cliSearch: '',
+};
+const PAGE_SZ = 8;
+
+// ═══════════════════ HELPERS ═══════════════════
+function fmtCur(n) {
+  const s = Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return '€ ' + s;
+}
+function fmtCurShort(n) {
+  if (n >= 1000) return '€' + (n / 1000).toFixed(1) + 'k';
+  return '€' + n;
+}
+const MON_NAMES = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function fmtDate(d) {
+  const [, m, dd] = d.split('-');
+  return parseInt(dd) + ' ' + MON_NAMES[parseInt(m) - 1];
+}
+function initials(name) {
+  const p = name.trim().split(/\s+/);
+  return p.length === 1 ? p[0][0].toUpperCase() : (p[0][0] + p[1][0]).toUpperCase();
+}
+const AV_COLORS = ['#2563eb','#7c3aed','#db2777','#059669','#d97706','#dc2626'];
+function avColor(name) { return AV_COLORS[name.charCodeAt(0) % AV_COLORS.length]; }
+function avHtml(name, sz) {
+  return `<div class="av av-${sz}" style="background:${avColor(name)}">${initials(name)}</div>`;
+}
+const STATUS_LABEL = { accettato:'Accettato', inviato:'Inviato', in_attesa:'In attesa', rifiutato:'Rifiutato' };
+function sbadge(s) {
+  return `<span class="sbadge s-${s}"><span class="sbadge-dot"></span>${STATUS_LABEL[s]}</span>`;
+}
+
+// ═══════════════════ NAVIGATION ═══════════════════
+const PAGE_META = {
+  panoramica:   { title:'Panoramica',   sub:'Riepilogo attività e KPI' },
+  preventivi:   { title:'Preventivi',   sub:'Gestione e monitoraggio preventivi' },
+  clienti:      { title:'Clienti',      sub:'Rubrica e storico clienti' },
+  prodotti:     { title:'Prodotti',     sub:'Catalogo e listino prezzi' },
+  impostazioni: { title:'Impostazioni', sub:'Configurazione account' },
+};
+
+function navigate(sec) {
+  S.nav = sec;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('onclick').includes(`'${sec}'`));
+  });
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.getElementById('section-' + sec).classList.add('active');
+  const m = PAGE_META[sec] || {};
+  document.getElementById('page-title').textContent = m.title || sec;
+  document.getElementById('page-sub').textContent   = m.sub   || '';
+  if (sec === 'preventivi') { renderStabs(); renderQTable(); }
+  if (sec === 'clienti')    { renderCliGrid(); }
+}
+
+// ═══════════════════ LINE CHART ═══════════════════
+function renderLineChart() {
+  const W = 560, H = 160, pL = 8, pR = 8, pT = 18, pB = 30;
+  const cW = W - pL - pR, cH = H - pT - pB;
+  const maxR = Math.max(...MONTHS.map(m => m.revenue));
+  const minR = Math.min(...MONTHS.map(m => m.revenue)) * 0.82;
+  const xs = MONTHS.map((_, i) => pL + (i / (MONTHS.length - 1)) * cW);
+  const ys = MONTHS.map(m => pT + (1 - (m.revenue - minR) / (maxR - minR)) * cH);
+
+  function smoothPath(xA, yA) {
+    let d = `M${xA[0]},${yA[0]}`;
+    for (let i = 0; i < xA.length - 1; i++) {
+      const cp1x = xA[i] + (xA[i+1] - xA[i]) * 0.45, cp1y = yA[i];
+      const cp2x = xA[i] + (xA[i+1] - xA[i]) * 0.55, cp2y = yA[i+1];
+      d += ` C${cp1x},${cp1y} ${cp2x},${cp2y} ${xA[i+1]},${yA[i+1]}`;
+    }
+    return d;
+  }
+
+  const linePath = smoothPath(xs, ys);
+  const areaPath = linePath + ` L${xs[xs.length-1]},${pT+cH} L${xs[0]},${pT+cH} Z`;
+
+  const grids = [0.25, 0.5, 0.75, 1].map(f =>
+    `<line x1="${pL}" y1="${pT + f * cH}" x2="${W-pR}" y2="${pT + f * cH}" stroke="#f3f4f6" stroke-width="1"/>`
+  ).join('');
+
+  const labels = MONTHS.map((m, i) =>
+    `<text x="${xs[i]}" y="${H-5}" text-anchor="middle" fill="#9ca3af" font-size="11" font-family="Inter,sans-serif">${m.label}</text>`
+  ).join('');
+
+  const hotspots = MONTHS.map((_, i) =>
+    `<circle cx="${xs[i]}" cy="${ys[i]}" r="18" fill="transparent" style="cursor:pointer"
+      onmouseenter="lcHover(${i},${xs[i]},${ys[i]})" onmouseleave="lcOut()"/>`
+  ).join('');
+
+  const dots = MONTHS.map((_, i) =>
+    `<circle class="lc-dot" cx="${xs[i]}" cy="${ys[i]}" r="3.5" fill="#2563eb" stroke="white" stroke-width="2" style="pointer-events:none;transition:r 100ms" data-i="${i}"/>`
+  ).join('');
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="lc-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="aG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${grids}
+    <path d="${areaPath}" fill="url(#aG)"/>
+    <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${hotspots}${dots}${labels}
+  </svg>`;
+
+  const wrap = document.getElementById('lc-wrap');
+  const tt = wrap.querySelector('#lc-tt') || wrap.appendChild(Object.assign(document.createElement('div'), {id:'lc-tt', className:'lc-tooltip'}));
+  wrap.innerHTML = svg;
+  wrap.appendChild(tt);
+}
+
+function lcHover(i, cx, cy) {
+  const m = MONTHS[i];
+  const wrap = document.getElementById('lc-wrap');
+  const svg  = wrap.querySelector('svg');
+  const tt   = document.getElementById('lc-tt');
+  const sx = svg.getBoundingClientRect().width  / 560;
+  const sy = svg.getBoundingClientRect().height / 160;
+  const px = cx * sx, py = cy * sy;
+  tt.innerHTML = `<div class="lc-tt-month">${m.label} 2026</div><div class="lc-tt-rev">${fmtCurShort(m.revenue)}</div><div class="lc-tt-q">${m.quotes} preventivi</div>`;
+  tt.style.display = 'block';
+  const ttW = 120;
+  tt.style.left = (px + 8 + ttW > svg.getBoundingClientRect().width ? px - ttW - 8 : px + 8) + 'px';
+  tt.style.top  = Math.max(4, py - 48) + 'px';
+  wrap.querySelectorAll('.lc-dot').forEach((d, di) => d.setAttribute('r', di === i ? '5' : '3.5'));
+}
+
+function lcOut() {
+  const tt = document.getElementById('lc-tt');
+  if (tt) tt.style.display = 'none';
+  document.querySelectorAll('.lc-dot').forEach(d => d.setAttribute('r', '3.5'));
+}
+
+function setChartTab(btn) {
+  btn.closest('.chart-tabs').querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════ DONUT CHART ═══════════════════
+function renderDonut() {
+  const total = 87, R = 52, cx = 68, cy = 68;
+  const C = 2 * Math.PI * R;
+  const segs = [
+    { label:'Accettati', count:30, color:'#16a34a' },
+    { label:'In attesa', count:23, color:'#d97706' },
+    { label:'Inviati',   count:21, color:'#2563eb' },
+    { label:'Rifiutati', count:13, color:'#dc2626' },
+  ];
+  let offset = 0;
+  const paths = segs.map((s, i) => {
+    const dash = (s.count / total) * C;
+    const gap  = C - dash;
+    const el = `<circle class="dseg" cx="${cx}" cy="${cy}" r="${R}" fill="none"
+      stroke="${s.color}" stroke-width="14"
+      stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-offset}"
+      transform="rotate(-90 ${cx} ${cy})"
+      style="cursor:pointer;transition:stroke-width 120ms,opacity 120ms"
+      data-i="${i}"
+      onmouseenter="dHover(${i})" onmouseleave="dOut()"/>`;
+    offset += dash;
+    return el;
+  }).join('');
+
+  const leg = segs.map(s => {
+    const pct = Math.round(s.count / total * 100);
+    return `<div class="donut-leg-item">
+      <div class="donut-dot" style="background:${s.color}"></div>
+      <span class="donut-leg-label">${s.label}</span>
+      <span class="donut-leg-count">${s.count}</span>
+      <span class="donut-pct" style="background:${s.color}22;color:${s.color}">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('donut-wrap').innerHTML = `
+    <div class="donut-wrap">
+      <svg viewBox="0 0 136 136" width="120" height="120" style="flex-shrink:0">
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#f3f4f6" stroke-width="14"/>
+        ${paths}
+        <text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="22" font-weight="700" fill="#111827" font-family="Inter,sans-serif">${total}</text>
+        <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="10" fill="#9ca3af" font-family="Inter,sans-serif" font-weight="600" letter-spacing="0.05em">PREVENTIVI</text>
+      </svg>
+      <div class="donut-legend">${leg}</div>
+    </div>`;
+}
+
+function dHover(idx) {
+  document.querySelectorAll('.dseg').forEach((el, i) => {
+    el.setAttribute('stroke-width', i === idx ? '17' : '14');
+    el.style.opacity = i === idx ? '1' : '0.4';
+  });
+}
+function dOut() {
+  document.querySelectorAll('.dseg').forEach(el => { el.setAttribute('stroke-width','14'); el.style.opacity='1'; });
+}
+
+// ═══════════════════ BAR CHART ═══════════════════
+function renderBarChart() {
+  const maxQ = Math.max(...MONTHS.map(m => m.quotes));
+  const maxH = 48;
+  const cols = MONTHS.map(m => {
+    const h = Math.round((m.quotes / maxQ) * maxH);
+    return `<div class="bc-col">
+      <div class="bc-count">${m.quotes}</div>
+      <div class="bc-area"><div class="bc-bar" style="height:${h}px"></div></div>
+      <div class="bc-label">${m.label}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('bc-wrap').innerHTML = `<div class="bc-wrap" style="display:flex;gap:6px;align-items:flex-end;height:80px">${cols}</div>`;
+}
+
+// ═══════════════════ STATUS TABS ═══════════════════
+function renderStabs() {
+  const counts = {
+    tutti: QUOTES.length,
+    accettato: QUOTES.filter(q => q.status==='accettato').length,
+    inviato:   QUOTES.filter(q => q.status==='inviato').length,
+    in_attesa: QUOTES.filter(q => q.status==='in_attesa').length,
+    rifiutato: QUOTES.filter(q => q.status==='rifiutato').length,
+  };
+  const defs = [
+    {key:'tutti',     label:'Tutti'},
+    {key:'accettato', label:'Accettati'},
+    {key:'inviato',   label:'Inviati'},
+    {key:'in_attesa', label:'In attesa'},
+    {key:'rifiutato', label:'Rifiutati'},
+  ];
+  document.getElementById('stabs').innerHTML = defs.map(d =>
+    `<button class="stab ${S.qStatus===d.key?'active':''}" onclick="setQStatus('${d.key}')">
+      ${d.label} <span class="stab-badge">${counts[d.key]}</span>
+    </button>`
+  ).join('');
+}
+
+function setQStatus(s) {
+  S.qStatus = s; S.qPage = 0; S.qSelected = null;
+  document.getElementById('detail-panel').classList.remove('open');
+  renderStabs(); renderQTable();
+}
+
+function onQSearch(v) { S.qSearch = v.toLowerCase(); S.qPage = 0; renderQTable(); }
+
+function toggleSort(f) {
+  if (S.qSortField === f) S.qSortDir = S.qSortDir === 'asc' ? 'desc' : 'asc';
+  else { S.qSortField = f; S.qSortDir = 'desc'; }
+  renderQTable();
+}
+
+// ═══════════════════ QUOTES TABLE ═══════════════════
+function filteredQuotes() {
+  let q = [...QUOTES];
+  if (S.qStatus !== 'tutti') q = q.filter(r => r.status === S.qStatus);
+  if (S.qSearch) q = q.filter(r =>
+    r.client.toLowerCase().includes(S.qSearch) ||
+    r.id.toLowerCase().includes(S.qSearch) ||
+    r.email.toLowerCase().includes(S.qSearch)
+  );
+  q.sort((a, b) => {
+    let va = a[S.qSortField], vb = b[S.qSortField];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    return (va < vb ? -1 : va > vb ? 1 : 0) * (S.qSortDir === 'asc' ? 1 : -1);
+  });
+  return q;
+}
+
+function renderQTable() {
+  const all = filteredQuotes();
+  const total = all.length;
+  const pages = Math.ceil(total / PAGE_SZ);
+  const start = S.qPage * PAGE_SZ;
+  const page  = all.slice(start, start + PAGE_SZ);
+
+  const sic = f => S.qSortField === f ? `<span class="sort-ic">${S.qSortDir==='asc'?'↑':'↓'}</span>` : `<span class="sort-ic">↕</span>`;
+  const sc  = f => S.qSortField === f ? 'sorted' : '';
+
+  const thead = `<thead><tr>
+    <th class="${sc('id')}" onclick="toggleSort('id')">ID ${sic('id')}</th>
+    <th class="${sc('client')}" onclick="toggleSort('client')">Cliente ${sic('client')}</th>
+    <th class="${sc('date')}" onclick="toggleSort('date')">Data ${sic('date')}</th>
+    <th class="no-sort" style="text-align:center">Voci</th>
+    <th class="${sc('category')}" onclick="toggleSort('category')">Categoria ${sic('category')}</th>
+    <th class="${sc('amount')}" onclick="toggleSort('amount')" style="text-align:right">Importo ${sic('amount')}</th>
+    <th class="${sc('status')}" onclick="toggleSort('status')">Stato ${sic('status')}</th>
+    <th class="no-sort"></th>
+  </tr></thead>`;
+
+  const tbody = page.map(q => {
+    const sel = S.qSelected === q.id;
+    const iL  = q.items === 1 ? '1 voce' : `${q.items} voci`;
+    return `<tr class="${sel?'row-sel':''}" onclick="selQuote('${q.id}')" style="cursor:pointer">
+      <td><span class="qid">${q.id}</span></td>
+      <td><div class="cli-cell">${avHtml(q.client,'sm')}<div><div class="cli-name">${q.client}</div><div class="cli-email">${q.email}</div></div></div></td>
+      <td style="color:var(--gray-500)">${fmtDate(q.date)}</td>
+      <td style="text-align:center;color:var(--gray-500)">${iL}</td>
+      <td><span class="cat-pill">${q.category}</span></td>
+      <td class="amt${q.status==='rifiutato'?' strike':''}">${fmtCur(q.amount)}</td>
+      <td>${sbadge(q.status)}</td>
+      <td><button class="more-btn" onclick="event.stopPropagation()">···</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('q-table').innerHTML = thead + `<tbody>${tbody}</tbody>`;
+
+  const from = total === 0 ? 0 : start + 1;
+  const to   = Math.min(start + PAGE_SZ, total);
+  let pagHtml = `<div class="pagination"><span class="pag-info">${from}–${to} di ${total} risultati</span><div class="pag-btns">`;
+  for (let p = 0; p < pages; p++)
+    pagHtml += `<button class="page-btn${p===S.qPage?' active':''}" onclick="goPage(${p})">${p+1}</button>`;
+  pagHtml += `</div></div>`;
+  document.getElementById('q-pag').innerHTML = pagHtml;
+}
+
+function goPage(p) { S.qPage = p; renderQTable(); }
+
+function selQuote(id) {
+  if (S.qSelected === id) {
+    S.qSelected = null;
+    document.getElementById('detail-panel').classList.remove('open');
+    renderQTable(); return;
+  }
+  S.qSelected = id;
+  renderQTable();
+  renderDP(id);
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function renderDP(id) {
+  const q = QUOTES.find(x => x.id === id);
+  if (!q) return;
+  const iL = q.items === 1 ? '1 voce' : `${q.items} voci`;
+  const accBtn = q.status === 'in_attesa'
+    ? `<button class="btn btn-success btn-md btn-full">✓ Segna accettato</button>` : '';
+  document.getElementById('dp-inner').innerHTML = `
+    <div class="dp-head">
+      <div><div class="dp-id">${q.id}</div>${sbadge(q.status)}</div>
+      <button class="dp-close" onclick="selQuote('${q.id}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dp-client">${avHtml(q.client,'md')}<div><div class="dp-cname">${q.client}</div><div class="dp-cemail">${q.email}</div></div></div>
+    <div class="dp-info">
+      <div class="dp-row"><span class="dp-label">Importo totale</span><span class="dp-value lg">${fmtCur(q.amount)}</span></div>
+      <div class="dp-row"><span class="dp-label">Data emissione</span><span class="dp-value">${fmtDate(q.date)}</span></div>
+      <div class="dp-row"><span class="dp-label">Voci</span><span class="dp-value">${iL}</span></div>
+      <div class="dp-row"><span class="dp-label">Categoria</span><span class="dp-value">${q.category}</span></div>
+    </div>
+    <div class="dp-actions">
+      <button class="btn btn-primary btn-md btn-full">📄 Apri PDF</button>
+      <button class="btn btn-secondary btn-md btn-full">✉ Invia per email</button>
+      ${accBtn}
+    </div>`;
+}
+
+// ═══════════════════ CLIENTS GRID ═══════════════════
+function renderCliGrid() {
+  const map = {};
+  QUOTES.forEach(q => {
+    if (!map[q.client]) map[q.client] = { name:q.client, email:q.email, qs:[] };
+    map[q.client].qs.push(q);
+  });
+
+  let clients = Object.values(map).map(c => {
+    const acc = c.qs.filter(q => q.status === 'accettato');
+    return {
+      name: c.name, email: c.email,
+      revenue:   acc.reduce((s, q) => s + q.amount, 0),
+      closeRate: Math.round(acc.length / c.qs.length * 100),
+      quoteCount: c.qs.length,
+      lastDate:  c.qs.map(q => q.date).sort().reverse()[0],
+    };
+  }).sort((a, b) => b.revenue - a.revenue);
+
+  if (S.cliSearch) clients = clients.filter(c =>
+    c.name.toLowerCase().includes(S.cliSearch) || c.email.toLowerCase().includes(S.cliSearch)
+  );
+
+  document.getElementById('cli-counter').textContent = `${clients.length} clienti`;
+  const maxRev = clients[0]?.revenue || 1;
+
+  document.getElementById('cli-grid').innerHTML = clients.map((c, i) => {
+    const pct = Math.round(c.revenue / maxRev * 100);
+    const crClass = c.closeRate >= 50 ? 'cr-good' : 'cr-bad';
+    return `<div class="cli-card">
+      <div class="cli-ch">${avHtml(c.name,'lg')}<div class="cli-ci"><div class="cli-cn">${c.name}</div><div class="cli-ce">${c.email}</div></div><span class="rank-badge">#${i+1}</span></div>
+      <div class="rev-head"><span class="rev-label">Fatturato</span><span class="rev-amt">${fmtCur(c.revenue)}</span></div>
+      <div class="rev-track"><div class="rev-fill" style="width:${pct}%"></div></div>
+      <div class="cli-cf">
+        <span>${c.quoteCount} preventivi</span>
+        <span class="cf-sep">·</span>
+        <span class="${crClass}">${c.closeRate}% chiusura</span>
+        <span class="cf-sep">·</span>
+        <span>${fmtDate(c.lastDate)}</span>
+      </div>
+    </div>`;
+  }).join('') || `<div style="color:var(--gray-400);padding:20px">Nessun cliente trovato.</div>`;
+}
+
+function onCliSearch(v) { S.cliSearch = v.toLowerCase(); renderCliGrid(); }
+
+// ═══════════════════ RECENT TABLE ═══════════════════
+function renderRecentTable() {
+  const rows = QUOTES.slice(0, 6).map(q => `
+    <tr>
+      <td><span class="qid">${q.id}</span></td>
+      <td><div class="cli-cell">${avHtml(q.client,'sm')}<div><div class="cli-name">${q.client}</div><div class="cli-email">${q.email}</div></div></div></td>
+      <td style="color:var(--gray-500)">${fmtDate(q.date)}</td>
+      <td class="amt${q.status==='rifiutato'?' strike':''}">${fmtCur(q.amount)}</td>
+      <td>${sbadge(q.status)}</td>
+    </tr>`).join('');
+  document.getElementById('recent-tbl').innerHTML = `
+    <table>
+      <thead><tr>
+        <th class="no-sort">Preventivo</th>
+        <th class="no-sort">Cliente</th>
+        <th class="no-sort">Data</th>
+        <th class="no-sort" style="text-align:right">Importo</th>
+        <th class="no-sort">Stato</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ═══════════════════ INIT ═══════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderLineChart();
+  renderDonut();
+  renderBarChart();
+  renderRecentTable();
+  renderStabs();
+  renderCliGrid();
+});
+</script>
+</body>
+</html>
